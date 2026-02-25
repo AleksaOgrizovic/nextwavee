@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Videos - NextWave</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#2563EB',
+                            hover: '#1D4ED8',
+                            soft: 'rgba(37, 99, 235, 0.08)',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body
+    class="font-sans text-slate-900 bg-slate-50 min-h-screen selection:bg-blue-100 selection:text-blue-900 p-6 md:p-12">
+
+    <div class="max-w-3xl mx-auto">
+
+        <div class="mb-10">
+            <h1 class="text-4xl font-black tracking-tight text-slate-900 mb-4">Video Upload Manager</h1>
+            <p class="text-slate-500 font-medium">Test and preview your video creatives locally before adding them to
+                your website.</p>
+        </div>
+
+        <!-- Alert Note -->
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-6 mb-8 flex gap-4">
+            <div class="text-blue-600 mt-1">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-blue-900 font-bold mb-1">How video uploads work on this static site</h3>
+                <p class="text-blue-800/80 text-sm leading-relaxed">
+                    Because this is a static HTML/JS website without a backend server, this tool lets you
+                    <strong>preview</strong> videos locally.
+                    To permanently add a video to your live site:
+                </p>
+                <ol class="list-decimal list-inside text-blue-800/80 text-sm mt-2 space-y-1 font-medium">
+                    <li>Place your `.mp4` video files into the <code>videos/</code> folder next to your
+                        <code>index.html</code>.
+                    </li>
+                    <li>Open <code>index.html</code> and update the
+                        <code>&lt;video src="videos/your-file.mp4"&gt;</code> source.
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="bg-white rounded-[2.5rem] p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100">
+
+            <div class="border-2 border-dashed border-slate-200 rounded-3xl p-10 text-center hover:border-blue-500 hover:bg-slate-50 transition-all cursor-pointer relative"
+                id="dropZone">
+                <input type="file" id="videoUpload" accept="video/*"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+                <div
+                    class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-black text-slate-900 mb-2">Upload or drop a video here</h3>
+                <p class="text-slate-500 text-sm font-medium">MP4, WebM or OGG (Max. 50MB for preview)</p>
+            </div>
+
+            <!-- Preview Section (Hidden by default) -->
+            <div id="previewSection" class="mt-10 hidden">
+                <h4 class="text-sm font-black uppercase tracking-widest text-slate-400 mb-4">Live Preview</h4>
+                <div
+                    class="aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-lg border border-slate-200 relative">
+                    <video id="videoPreview" class="w-full h-full object-contain" controls></video>
+                </div>
+
+                <div class="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-slate-900" id="fileName">video.mp4</p>
+                        <p class="text-xs text-slate-500 font-medium" id="fileSize">4.2 MB</p>
+                    </div>
+                    <button id="clearBtn"
+                        class="px-4 py-2 bg-red-100 text-red-600 hover:bg-red-200 text-sm font-bold rounded-lg transition-colors">
+                        Remove
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="index.html" class="text-blue-600 font-bold hover:underline inline-flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Website
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('videoUpload');
+            const previewSection = document.getElementById('previewSection');
+            const videoPreview = document.getElementById('videoPreview');
+            const fileNameDisplay = document.getElementById('fileName');
+            const fileSizeDisplay = document.getElementById('fileSize');
+            const clearBtn = document.getElementById('clearBtn');
+
+            // Handle file selection
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+
+            function handleFile(file) {
+                if (!file.type.startsWith('video/')) {
+                    alert('Please upload a valid video file.');
+                    return;
+                }
+
+                // Create object URL for local preview
+                const fileURL = URL.createObjectURL(file);
+                videoPreview.src = fileURL;
+
+                // Update details
+                fileNameDisplay.textContent = file.name;
+                fileSizeDisplay.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+
+                // Show preview
+                previewSection.classList.remove('hidden');
+                dropZone.classList.add('hidden');
+            }
+
+            // Clear preview
+            clearBtn.addEventListener('click', () => {
+                videoPreview.src = '';
+                fileInput.value = '';
+                previewSection.classList.add('hidden');
+                dropZone.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+
+</html>
